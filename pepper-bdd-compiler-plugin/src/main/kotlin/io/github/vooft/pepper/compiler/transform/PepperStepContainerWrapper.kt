@@ -21,6 +21,7 @@ import org.jetbrains.kotlin.ir.declarations.impl.IrVariableImpl
 import org.jetbrains.kotlin.ir.expressions.IrCall
 import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.expressions.impl.IrCallImpl
+import org.jetbrains.kotlin.ir.expressions.impl.IrConstImpl
 import org.jetbrains.kotlin.ir.expressions.impl.IrConstructorCallImpl
 import org.jetbrains.kotlin.ir.expressions.impl.IrGetValueImpl
 import org.jetbrains.kotlin.ir.expressions.impl.IrVarargImpl
@@ -33,7 +34,6 @@ import org.jetbrains.kotlin.ir.util.constructors
 import org.jetbrains.kotlin.ir.util.hasAnnotation
 import org.jetbrains.kotlin.ir.util.isSubtypeOfClass
 import org.jetbrains.kotlin.ir.util.isVararg
-import org.jetbrains.kotlin.ir.util.toIrConst
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
@@ -200,10 +200,15 @@ internal class PepperStepContainerWrapper(
                         typeArgumentsCount = 0,
                         constructorTypeArgumentsCount = 0,
                     ).apply {
-                        this.arguments[0] = name.toIrConst(stringType)
+                        this.arguments[0] = IrConstImpl.string(UNDEFINED_OFFSET, UNDEFINED_OFFSET, stringType, name)
 
                         // TODO: improve generics type resolution
-                        this.arguments[1] = (expression.type.classFqName?.asString() ?: "null").toIrConst(stringType)
+                        this.arguments[1] = IrConstImpl.string(
+                            UNDEFINED_OFFSET,
+                            UNDEFINED_OFFSET,
+                            stringType,
+                            expression.type.classFqName?.asString() ?: "null",
+                        )
                         this.arguments[2] = IrGetValueImpl(
                             startOffset = expression.startOffset,
                             endOffset = expression.endOffset,
